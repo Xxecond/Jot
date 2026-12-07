@@ -66,7 +66,9 @@ export default function Home() {
       <section className="px-4 py-6">
         {filtered.length > 0 ? (
           <>
+           <div className="grid grid-cols-1 lg:grid-cols-2 justify-center items-stretch gap-2 w-full">
             {filtered.map((blog) => (
+             
               <BlogCard
                 key={blog._id}
                 blog={blog}
@@ -79,6 +81,8 @@ export default function Home() {
                 }}
               />
             ))}
+           </div>
+
 
             <div className="flex justify-center my-8">
               <Button variant="special">
