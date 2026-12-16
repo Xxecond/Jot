@@ -64,18 +64,21 @@ export default function Favorites() {
 
       <section className="p-4">
         {filtered.length > 0 ? (
-          filtered.map((blog) => (
+          <div className={`grid grid-cols-1 justify-items-center items-start gap-2 w-full ${filtered.length === 1 ? "lg:grid-cols-1" : "lg:grid-cols-2"}`}>
+          {filtered.map((blog) => (
             <BlogCard
               key={blog._id}
               blog={blog}
               hideAction
               actionLabel="Remove"
               variant="warning"
+              className="mt-10 mb-0"
               onDelete={() => {
                 removeFavorite(blog._id);
               }}
             />
-          ))
+          ))}
+          </div>
         ) : (
           <div className="text-center mt-35">
             <p className="pb-3">No favorites yet</p>

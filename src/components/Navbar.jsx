@@ -6,7 +6,7 @@ import Link from "next/link";
 import Modal from "./Modal";
 import FolderModal from "./FolderModal";
 import { useAuth } from "@/contexts/authContext";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useFolders } from "@/contexts/FolderContext";
 import { useGuest } from "@/contexts/GuestContext";
 
@@ -15,7 +15,7 @@ function Spin({ open, setOpen, className }) {
     <button
       variant="ghost"
       onClick={() => setOpen(!open)}
-      className={`md:hidden w-8.5 h-8 flex flex-col justify-center items-center gap-1.5 
+      className={`lg:hidden w-8.5 h-8 flex flex-col justify-center items-center gap-1.5 
           ml-9 mt-3 transform transition-transform duration-900 
           ${open ? "border-2 border-white" : ""} ${className}`}
     >
@@ -45,6 +45,7 @@ export default function Navbar({ first, second }) {
   const { isGuest, exitGuestMode } = useGuest();
   const [guestPrompt, setGuestPrompt] = useState(false);
   const router = useRouter();
+  const pathname = usePathname() ?? "";
   const dropdownRef = useRef(null);
   const dropdownListRef = useRef(null);
 
@@ -53,6 +54,14 @@ export default function Navbar({ first, second }) {
     { id: 2, href: "/dashboard/create", text: "Create Jot" },
     { id: 3, href: "/dashboard/favorites", text: "Favorites" },
   ];
+
+  const isActiveLink = (href) => {
+    if (href === "/") return pathname === href;
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
+  const isFolderSectionActive = pathname.startsWith("/dashboard/folder/");
+  const isSettingsActive = isActiveLink("/dashboard/settings");
 
   const handleLogout = async () => {
     await logout();
@@ -182,50 +191,76 @@ export default function Navbar({ first, second }) {
         >
           <nav className="h-full flex flex-col">
             <ul className="slidein mt-20 flex flex-col px-5 space-y-5 pt-6 grow">
-              {navLinks.map((item) => (
-                <li
-                  key={item.id}
-                  className="bg-black/70 dark:bg-white/70   rounded-md p-2 transition-all duration-300 hover:pl-5"
-                >
-                  {isGuest &&
-                  (item.href === "/dashboard/favorites" || item.href === "/dashboard/settings") ? (
-                    <button
-                      onClick={() => setGuestPrompt(true)}
-                      className={`text-xl w-full text-left hover:text-cyan-500 dark:hover:text-cyan-700 ${textColor} block`}
-                    >
-                      {item.text}
-                    </button>
-                  ) : item.href === "/dashboard/home" ? (
-                    <button
-                      onClick={() => {
-                        setActiveFolder(null);
-                        setOpen(false);
-                        router.push("/dashboard/home");
-                      }}
-                      className={`text-xl w-full text-left hover:text-cyan-500 dark:hover:text-cyan-700 ${textColor} block`}
-                    >
-                      {item.text}
-                    </button>
-                  ) : (
-                    <Link
-                      href={item.href}
-                      onClick={() => setOpen(false)}
-                      className={`text-xl transform-all duration-1000 hover:text-cyan-500 dark:hover:text-cyan-700 ${textColor} block`}
-                    >
-                      {item.text}
-                    </Link>
-                  )}
-                </li>
-              ))}
+              {navLinks.map((item) => {
+                const active = isActiveLink(item.href);
+                return (
+                  <li
+                    key={item.id}
+                    className={`rounded-md p-2 transition-all duration-300 hover:pl-5 ${
+                      active
+                        ? "bg-white dark:bg-cyan-600 border-l-4 border-cyan-300 pl-4 font-semibold"
+                        : "bg-black/70 dark:bg-white/70"
+                    }`}
+                  >
+                    {isGuest &&
+                    (item.href === "/dashboard/favorites" ||
+                      item.href === "/dashboard/settings") ? (
+                      <button
+                        onClick={() => setGuestPrompt(true)}
+                        className={`text-xl w-full text-left hover:text-cyan-500 dark:hover:text-cyan-700 ${
+                          active ? "text-cyan-700 dark:text-white" : textColor
+                        } block`}
+                      >
+                        {item.text}
+                      </button>
+                    ) : item.href === "/dashboard/home" ? (
+                      <button
+                        onClick={() => {
+                          setActiveFolder(null);
+                          setOpen(false);
+                          router.push("/dashboard/home");
+                        }}
+                        aria-current={active ? "page" : undefined}
+                        className={`text-xl w-full text-left hover:text-cyan-500 dark:hover:text-cyan-700 ${
+                          active ? "text-cyan-700 dark:text-white" : textColor
+                        } block`}
+                      >
+                        {item.text}
+                      </button>
+                    ) : (
+                      <Link
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        aria-current={active ? "page" : undefined}
+                        className={`text-xl transform-all duration-1000 hover:text-cyan-500 dark:hover:text-cyan-700 ${
+                          active ? "text-cyan-700 dark:text-white" : textColor
+                        } block`}
+                      >
+                        {item.text}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
 
               {/* Folder item */}
-              <li className="bg-black/70 dark:bg-white/70  rounded-md p-2 hover:pl-5 transition-all duration-300">
+              <li
+                className={`rounded-md p-2 hover:pl-5 transition-all duration-300 ${
+                  isFolderSectionActive
+                    ? "bg-white dark:bg-cyan-600 border-l-4 border-cyan-300 pl-4 font-semibold"
+                    : "bg-black/70 dark:bg-white/70"
+                }`}
+              >
                 <button
                   onClick={() => {
                     if (handleRestrictedClick()) return;
                     setFolderDropdownOpen((prev) => !prev);
                   }}
-                  className={`text-xl w-full text-left hover:text-cyan-500 dark:hover:text-cyan-700 ${textColor}`}
+                  className={`text-xl w-full text-left hover:text-cyan-500 dark:hover:text-cyan-700 ${
+                    isFolderSectionActive
+                      ? "text-cyan-700 dark:text-white"
+                      : textColor
+                  }`}
                 >
                   Folders
                 </button>
@@ -242,35 +277,58 @@ export default function Navbar({ first, second }) {
                         className={`text-base w-full text-left ${
                           folders.length >= 5
                             ? "text-gray-400 opacity-40 cursor-not-allowed"
-                            : "text-cyan-200 dark:text-cyan-800 hover:text-white"
+                            : isFolderSectionActive
+                              ? "text-cyan-600 dark:text-cyan-200 hover:underline"
+                              : "text-cyan-200 dark:text-cyan-800 hover:text-white"
                         }`}
                       >
                         + Add Folder
                       </button>
                     </li>
-                    {folders.map((f) => (
-                      <li key={f.id}>
-                        <button
-                          onClick={() => handleFolderSelect(f)}
-                          onContextMenu={(e) => handleFolderRightClick(e, f)}
-                          onTouchStart={() => handleLongPressStart(f)}
-                          onTouchEnd={handleLongPressEnd}
-                          onTouchMove={handleLongPressEnd}
-                          className="text-base text-white dark:text-black hover:text-cyan-300 w-full text-left"
-                        >
-                          {f.name}
-                        </button>
-                      </li>
-                    ))}
+                    {folders.map((f) => {
+                      const folderActive =
+                        pathname === `/dashboard/folder/${f.id}`;
+                      return (
+                        <li key={f.id}>
+                          <button
+                            onClick={() => handleFolderSelect(f)}
+                            onContextMenu={(e) => handleFolderRightClick(e, f)}
+                            onTouchStart={() => handleLongPressStart(f)}
+                            onTouchEnd={handleLongPressEnd}
+                            onTouchMove={handleLongPressEnd}
+                            aria-current={folderActive ? "page" : undefined}
+                            className={`text-base w-full text-left ${
+                              folderActive
+                                ? "font-bold text-cyan-700 dark:text-white underline"
+                                : isFolderSectionActive
+                                  ? "text-cyan-800 dark:text-cyan-100 hover:text-cyan-500"
+                                  : "text-white dark:text-black hover:text-cyan-300"
+                            }`}
+                          >
+                            {f.name}
+                          </button>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </li>
 
-              <li className="bg-black/70 dark:bg-white/70 rounded-md p-2 transition-all duration-300 hover:pl-5">
+              <li
+                className={`rounded-md p-2 transition-all duration-300 hover:pl-5 ${
+                  isSettingsActive
+                    ? "bg-white dark:bg-cyan-600 border-l-4 border-cyan-300 pl-4 font-semibold"
+                    : "bg-black/70 dark:bg-white/70"
+                }`}
+              >
                 {isGuest ? (
                   <button
                     onClick={() => setGuestPrompt(true)}
-                    className={`text-xl w-full text-left hover:text-cyan-500 dark:hover:text-cyan-700 ${textColor}`}
+                    className={`text-xl w-full text-left hover:text-cyan-500 dark:hover:text-cyan-700 ${
+                      isSettingsActive
+                        ? "text-cyan-700 dark:text-white"
+                        : textColor
+                    }`}
                   >
                     Settings
                   </button>
@@ -278,7 +336,12 @@ export default function Navbar({ first, second }) {
                   <Link
                     href="/dashboard/settings"
                     onClick={() => setOpen(false)}
-                    className={`text-xl w-full hover:text-cyan-500 dark:hover:text-cyan-700 ${textColor}`}
+                    aria-current={isSettingsActive ? "page" : undefined}
+                    className={`text-xl w-full block hover:text-cyan-500 dark:hover:text-cyan-700 ${
+                      isSettingsActive
+                        ? "text-cyan-700 dark:text-white"
+                        : textColor
+                    }`}
                   >
                     Settings
                   </Link>
@@ -343,35 +406,49 @@ export default function Navbar({ first, second }) {
     return (
       <>
         <nav>
-          <ul className="flex space-x-4 py-0 items-center">
-            {navLinks.map((item) => (
-              <li
-                key={item.id}
-                className="tracking-tight text-white hover:font-semibold xl:text-lg"
-              >
-                {isGuest &&
-                (item.href === "/dashboard/favorites" || item.href === "/dashboard/settings") ? (
-                  <button
-                    onClick={() => setGuestPrompt(true)}
-                    className="tracking-tight text-white hover:font-semibold xl:text-lg"
-                  >
-                    {item.text}
-                  </button>
-                ) : item.href === "/dashboard/home" ? (
-                  <button
-                    onClick={() => {
-                      setActiveFolder(null);
-                      router.push("/dashboard/home");
-                    }}
-                    className="tracking-tight text-white hover:font-semibold xl:text-lg"
-                  >
-                    {item.text}
-                  </button>
-                ) : (
-                  <Link href={item.href}>{item.text}</Link>
-                )}
-              </li>
-            ))}
+          <ul className="flex space-x-2 py-0 items-center">
+            {navLinks.map((item) => {
+              const active = isActiveLink(item.href);
+              const linkClasses = `px-3 py-1 rounded-lg tracking-tight transition xl:text-lg ${
+                active
+                  ? "bg-white text-cyan-700 font-semibold shadow-xs dark:bg-cyan-700 dark:text-white"
+                  : "text-white/90 hover:text-white hover:bg-white/15"
+              }`;
+
+              return (
+                <li key={item.id}>
+                  {isGuest &&
+                  (item.href === "/dashboard/favorites" ||
+                    item.href === "/dashboard/settings") ? (
+                    <button
+                      onClick={() => setGuestPrompt(true)}
+                      className={linkClasses}
+                    >
+                      {item.text}
+                    </button>
+                  ) : item.href === "/dashboard/home" ? (
+                    <button
+                      onClick={() => {
+                        setActiveFolder(null);
+                        router.push("/dashboard/home");
+                      }}
+                      aria-current={active ? "page" : undefined}
+                      className={linkClasses}
+                    >
+                      {item.text}
+                    </button>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={linkClasses}
+                    >
+                      {item.text}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
 
             {/* Folder Dropdown */}
             <li className="relative" ref={dropdownRef}>
@@ -380,66 +457,101 @@ export default function Navbar({ first, second }) {
                   if (handleRestrictedClick()) return;
                   setFolderDropdownOpen((prev) => !prev);
                 }}
-                className="tracking-tight text-white hover:font-semibold xl:text-lg flex items-center gap-1"
+                className={`px-3 py-1 rounded-lg tracking-tight transition xl:text-lg flex items-center gap-1 ${
+                  isFolderSectionActive
+                    ? "bg-white text-cyan-700 font-semibold shadow-xs dark:bg-cyan-700 dark:text-white"
+                    : "text-white/90 hover:text-white hover:bg-white/15"
+                }`}
               >
                 Folders
               </button>
-              {folderDropdownOpen && typeof document !== "undefined" && createPortal(
-                <ul
-                  ref={dropdownListRef}
-                  style={{
-                    position: "fixed",
-                    top: dropdownRef.current?.getBoundingClientRect().bottom + 4,
-                    left: dropdownRef.current?.getBoundingClientRect().left,
-                  }}
-                  className="w-44 bg-cyan-700 dark:bg-cyan-950 rounded-lg shadow-lg z-[9999] overflow-hidden"
-                >
-                  <li>
-                    <button
-                      onClick={() => {
-                        if (folders.length >= 5) return;
-                        setFolderModal(true);
-                        setFolderDropdownOpen(false);
-                      }}
-                      disabled={folders.length >= 5}
-                      className={`w-full text-left px-4 py-2 text-sm ${
-                        folders.length >= 5
-                          ? "text-gray-400 opacity-40 cursor-not-allowed"
-                          : "text-white hover:bg-black/20"
-                      }`}
-                    >
-                      + Add Folder
-                    </button>
-                  </li>
-                  {folders.map((f) => (
-                    <li key={f.id}>
+              {folderDropdownOpen &&
+                typeof document !== "undefined" &&
+                createPortal(
+                  <ul
+                    ref={dropdownListRef}
+                    style={{
+                      position: "fixed",
+                      top: dropdownRef.current?.getBoundingClientRect().bottom + 4,
+                      left: dropdownRef.current?.getBoundingClientRect().left,
+                    }}
+                    className="w-44 bg-cyan-700 dark:bg-cyan-950 rounded-lg shadow-lg z-[9999] overflow-hidden"
+                  >
+                    <li>
                       <button
-                        onClick={() => handleFolderSelect(f)}
-                        onContextMenu={(e) => handleFolderRightClick(e, f)}
-                        onTouchStart={() => handleLongPressStart(f)}
-                        onTouchEnd={handleLongPressEnd}
-                        onTouchMove={handleLongPressEnd}
-                        className="w-full text-left px-4 py-2 text-white hover:bg-black/20 text-sm"
+                        onClick={() => {
+                          if (folders.length >= 5) return;
+                          setFolderModal(true);
+                          setFolderDropdownOpen(false);
+                        }}
+                        disabled={folders.length >= 5}
+                        className={`w-full text-left px-4 py-2 text-sm ${
+                          folders.length >= 5
+                            ? "text-gray-400 opacity-40 cursor-not-allowed"
+                            : "text-white hover:bg-black/20"
+                        }`}
                       >
-                        {f.name}
+                        + Add Folder
                       </button>
                     </li>
-                  ))}
-                </ul>,
-                document.body
-              )}
+                    {folders.map((f) => {
+                      const folderActive =
+                        pathname === `/dashboard/folder/${f.id}`;
+                      return (
+                        <li key={f.id}>
+                          <button
+                            onClick={() => handleFolderSelect(f)}
+                            onContextMenu={(e) => handleFolderRightClick(e, f)}
+                            onTouchStart={() => handleLongPressStart(f)}
+                            onTouchEnd={handleLongPressEnd}
+                            onTouchMove={handleLongPressEnd}
+                            aria-current={folderActive ? "page" : undefined}
+                            className={`w-full text-left px-4 py-2 text-sm ${
+                              folderActive
+                                ? "bg-white/20 font-semibold text-white"
+                                : "text-white hover:bg-black/20"
+                            }`}
+                          >
+                            {f.name}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>,
+                  document.body,
+                )}
             </li>
 
-            <li className="tracking-tight text-white hover:font-semibold xl:text-lg">
+            <li>
               {isGuest ? (
-                <button onClick={() => setGuestPrompt(true)}>Settings</button>
+                <button
+                  onClick={() => setGuestPrompt(true)}
+                  className="px-3 py-1 rounded-lg tracking-tight text-white/90 hover:text-white hover:bg-white/15 transition xl:text-lg"
+                >
+                  Settings
+                </button>
               ) : (
-                <Link href="/dashboard/settings">Settings</Link>
+                <Link
+                  href="/dashboard/settings"
+                  aria-current={isSettingsActive ? "page" : undefined}
+                  className={`px-3 py-1 rounded-lg tracking-tight transition xl:text-lg ${
+                    isSettingsActive
+                      ? "bg-white text-cyan-700 font-semibold shadow-xs dark:bg-cyan-700 dark:text-white"
+                      : "text-white/90 hover:text-white hover:bg-white/15"
+                  }`}
+                >
+                  Settings
+                </Link>
               )}
             </li>
 
-            <li className="tracking-tight text-white hover:font-semibold xl:text-lg">
-              <a href="https://docs.google.com/forms/d/e/1FAIpQLSdYZuKYYeKiqliInoUSSLxud04UwuyJQj3swIgy1TgsZYsErQ/viewform" target="_blank" rel="noopener noreferrer">
+            <li>
+              <a
+                href="https://docs.google.com/forms/d/e/1FAIpQLSdYZuKYYeKiqliInoUSSLxud04UwuyJQj3swIgy1TgsZYsErQ/viewform"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-1 rounded-lg tracking-tight text-white/90 hover:text-white hover:bg-white/15 transition xl:text-lg"
+              >
                 Review
               </a>
             </li>
@@ -448,7 +560,7 @@ export default function Navbar({ first, second }) {
               <li>
                 <button
                   onClick={() => setModal(true)}
-                  className="tracking-tight text-white hover:font-semibold xl:text-lg"
+                  className="px-3 py-1 rounded-lg tracking-tight text-white/90 hover:text-white hover:bg-white/15 transition xl:text-lg"
                 >
                   Logout
                 </button>
@@ -462,7 +574,7 @@ export default function Navbar({ first, second }) {
                     exitGuestMode();
                     router.push("/auth/login");
                   }}
-                  className="tracking-tight text-white hover:font-semibold xl:text-lg"
+                  className="px-3 py-1 rounded-lg tracking-tight text-white/90 hover:text-white hover:bg-white/15 transition xl:text-lg"
                 >
                   Sign In
                 </button>

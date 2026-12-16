@@ -19,6 +19,7 @@ export default function BlogCard({
   notification,
   actionLabel,
   variant,
+  className
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isOverflowing, setIsOverflowing] = useState(false);
@@ -179,7 +180,7 @@ export default function BlogCard({
 
   return (
     <div
-      className={`w-[90%] max-w-xl rounded-lg overflow-hidden mx-auto wrap-break-word whitespace-normal my-12 ${getThemeClass()}`}
+      className={`w-[90%] max-w-xl rounded-lg overflow-hidden mx-auto wrap-break-word whitespace-normal ${className} ${getThemeClass()}`}
     >
       {/* Title */}
       <div className={`text-center py-1 px-2 relative ${getTitleBgClass()}`}>
