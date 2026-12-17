@@ -11,6 +11,8 @@ import Image from "next/image";
 import usePostForm from "@/features/posts/hooks/usePostForm";
 import useImageUpload from "@/features/posts/hooks/useImageUpload";
 import useCreatePost from "@/features/posts/hooks/useCreatePost";
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea";
 import { useEffect } from "react";
 
 
@@ -67,17 +69,18 @@ export default function CreateJot() {
           onSubmit={handleSubmit}
           className="bg-gray-200 dark:text-white text-black dark:bg-gray-500/10 dark:shadow-[0_0_20px_rgba(255, 255, 255, 0.1)] shadow-[0_0_20px_rgba(0,0,0,0.7)] rounded-lg p-8 w-[90%] lg:my-10"
         >
-          <input
+          <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Title"
-            className="w-full px-3 py-1 md:p-2 xl:p-3 mb-5 focus:outline-none ring ring-black dark:ring-white focus:ring-2 dark:bg-white/20 bg-black/20 rounded-lg outline-none placeholder:text-white/50"
+            type="text"
+            className="mb-5"
             required
           />
 
           <label className="inline-block w-auto max-w-max ring dark:ring-white ring-black px-2 rounded-lg mb-4 text-sm xl:text-base">
             Choose Image
-            <input
+            <Input
               type="file"
               accept="image/*"
               className="hidden"
@@ -106,7 +109,7 @@ export default function CreateJot() {
                   "Drop image here"
                 ) : (
                   <>
-                    <span className="md:hidden">Tap to select image</span>
+                    <span className="md:hidden">Live preview will be displayed here</span>
                     <span className="hidden md:inline">
                       Drag image here to upload
                     </span>
@@ -143,12 +146,12 @@ export default function CreateJot() {
             </div>
           )}
 
-          <textarea
+          <Textarea
+          rows={4}
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="write your content here...."
-            rows="5"
-            className="w-full px-3 py-1 md:p-2 xl:p-3 mb-5 focus:outline-none ring ring-black dark:ring-white focus:ring-2 dark:bg-white/20 bg-black/20 rounded-lg outline-none placeholder:text-white/50"
+            className="mb-5"
             required
           />
 

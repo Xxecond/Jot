@@ -2,10 +2,9 @@
 
 "use client";
 
-import { useState } from "react";
-
 import { Button, Spinner } from "@/components/ui";
 import useMagicLink from "../hooks/useMagicLink";
+import { Input } from "@/components/ui/input"
 
 export default function SignupForm() {
   // router handled inside useMagicLink; no local router needed
@@ -30,11 +29,10 @@ export default function SignupForm() {
     >
       <label className="text-sm md:text-base">Email</label>
 
-      <input
+      <Input
         type="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        className="w-full p-3  focus:outline-none ring ring-black dark:ring-white focus:ring-2 rounded-full dark:bg-white/10 bg-black/10 max-[350px]:placeholder:text-sm max-[350px]:p-2"
         placeholder="andrewsampadu9@gmail.com"
         required
       />

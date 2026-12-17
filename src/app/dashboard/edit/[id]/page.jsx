@@ -4,7 +4,9 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSettings } from "@/contexts/SettingsContext";
 import { useNotifications } from "@/contexts/NotificationContext";
-import { useGuest } from "@/contexts/GuestContext";
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea";
+
 
 import { Button, Spinner } from "@/components/ui";
 import Image from "next/image";
@@ -83,17 +85,17 @@ export default function EditJot() {
           onSubmit={handleSubmit}
           className="bg-gray-200 dark:text-white text-black dark:bg-gray-500/10 dark:shadow-[0_0_20px_rgba(255, 255, 255, 0.1)] shadow-[0_0_20px_rgba(0,0,0,0.7)] rounded-lg p-8 w-[90%] lg:my-10"
         >
-          <input
+          <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Title"
-            className="w-full px-3 py-1 md:p-2 xl:p-3 mb-5 focus:outline-none ring ring-black dark:ring-white focus:ring-2 dark:bg-white/20 bg-black/20 rounded-lg outline-none placeholder:text-white/50"
+            className="mb-5"
             required
           />
 
           <label className="inline-block w-auto max-w-max ring dark:ring-white ring-black px-2 rounded-lg mb-4 text-sm xl:text-base">
             Choose Image
-            <input
+            <Input
               type="file"
               accept="image/*"
               className="hidden"
@@ -123,7 +125,7 @@ export default function EditJot() {
                   "Drop image here"
                 ) : (
                   <>
-                    <span className="md:hidden">Tap to select image</span>
+                    <span className="md:hidden">Live preview will be displayed here</span>
                     <span className="hidden md:inline">
                       Drag image here to upload
                     </span>
@@ -161,12 +163,13 @@ export default function EditJot() {
             </div>
           )}
 
-          <textarea
+          <Textarea
+
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="write your content here...."
-            rows="5"
-            className="w-full px-3 py-1 md:p-2 xl:p-3 mb-5 focus:outline-none ring ring-black dark:ring-white focus:ring-2 dark:bg-white/20 bg-black/20 rounded-lg outline-none placeholder:text-white/50"
+            rows="4"
+            className="mb-5"
             required
           />
 

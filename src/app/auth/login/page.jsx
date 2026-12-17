@@ -21,7 +21,7 @@ export default function LoginPage() {
               <BackwardIcon />
             </Link>
           </Button>
-          <div className="w-5/6 flex flex-col justify-between items-center h-[34%] xl:h-[35%]  ">
+          <div className="w-5/6 flex flex-col justify-between items-center h-[32%] xl:h-[33%]  ">
             <h1 className="font-semibold text-lg md:text-xl max-[350px]:text-sm">
               Jot✍️
             </h1>
